@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Production Line Simulation</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <h1>Production Line Simulation</h1>
+    <p>Simulate breakdown and repair events for 15 production lines.</p>
+    <button id="runSimulation">Run Simulation</button>
+
+    <div id="results" class="hidden">
+      <h2>Simulation Results</h2>
+      <table id="eventTable">
+        <thead>
+          <tr>
+            <th>Time (hours)</th>
+            <th>Event Type</th>
+            <th>Working Lines</th>
+            <th>Details</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <p id="haltMessage"></p>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('runSimulation').addEventListener('click', async () => {
+      const res = await fetch('/simulate');
+      const data = await res.json();
+
+      const resultsDiv = document.getElementById('results');
+      const tableBody = document.querySelector('#eventTable tbody');
+      const haltMsg = document.getElementById('haltMessage');
+
+      // Clear previous table
+      tableBody.innerHTML = '';
+      resultsDiv.classList.remove('hidden');
+
+      data.events.forEach(e => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${e.time}</td>
+          <td>${e.event_type}</td>
+          <td>${e.working_lines}</td>
+          <td>${e.details}</td>
+        `;
+        tableBody.appendChild(row);
+      });
+
+      haltMsg.textContent = `⏱️ Simulation halted at ${data.halt_time} hours (working lines < 10)`;
+    });
+  </script>
+</body>
+</html>
